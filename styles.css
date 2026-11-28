@@ -363,6 +363,14 @@ body.is-scrolled .stickybar {
   gap: 7px;
   padding: 0 0 9px;
 }
+.pyeongbar {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 0 0 8px;
+}
+.pyeongbar .rowlabel { padding-top: 7px; }
+.pyeongbar .chips { flex-wrap: wrap; overflow-x: visible; row-gap: 6px; }
 .rowlabel {
   flex: none;
   font-size: 10.5px;
@@ -560,6 +568,19 @@ body.is-scrolled .stickybar {
   font-variant-numeric: tabular-nums;
 }
 .arealine .sep { color: var(--line-strong); margin: 0 2px; }
+.pybig {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 7px 2px;
+  border-radius: 6px;
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -.3px;
+  font-variant-numeric: tabular-nums;
+}
+.areadetail { color: var(--muted); }
 .py {
   display: inline-block;
   padding: 1px 5px;

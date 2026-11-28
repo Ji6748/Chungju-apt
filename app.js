@@ -10,6 +10,9 @@
   const TRADE_TABS = [['', '전체'], ['월세', '월세'], ['전세', '전세'], ['매매', '매매']];
   const SOURCE_LABELS = { naver: '네이버', hogangnono: '호갱노노' };
   const SORT_VALUES = ['confirm', 'price_asc', 'price_desc', 'area_desc'];
+  const PYEONG_TABS = [['', '전체'], ['20미만', '20평 미만'], ['20대', '20평대'],
+    ['30대', '30평대'], ['40이상', '40평대 이상']];
+  const PYEONG_PER_M2 = 3.305785;
 
   const $ = (sel) => document.querySelector(sel);
 
@@ -21,6 +24,7 @@
     guRow: $('#guRow'),
     guBar: $('#guBar'),
     sourceBar: $('#sourceBar'),
+    pyeongBar: $('#pyeongBar'),
     resultCount: $('#resultCount'),
     resetBtn: $('#resetBtn'),
     q: $('#q'),
@@ -51,6 +55,7 @@
     dong: '',
     trade: '',
     source: '',
+    pyeong: '',
     q: '',
     qNorm: '',
     sort: 'confirm',
@@ -101,6 +106,23 @@
     if (n === null) return '';
     const rounded = Math.round(n * 10) / 10;
     return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+  }
+
+  function pyeongOf(rec) {
+    if (typeof rec.pyeong === 'number' && isFinite(rec.pyeong)) return rec.pyeong;
+    const supply = num(rec.area_supply);
+    const exclusive = num(rec.area_exclusive);
+    const area = supply && supply > 0 ? supply : (exclusive && exclusive > 0 ? exclusive : null);
+    return area ? Math.round(area / PYEONG_PER_M2) : null;
+  }
+
+  function pyeongBucket(rec) {
+    const p = pyeongOf(rec);
+    if (p === null) return '미상';
+    if (p < 20) return '20미만';
+    if (p < 30) return '20대';
+    if (p < 40) return '30대';
+    return '40이상';
   }
 
   function shortDate(value) {
@@ -168,6 +190,8 @@
       const rec = Object.assign({}, r);
       // 검색창은 단지명 전용 (동 이름으로 검색하면 동 전체가 걸리는 혼동 방지)
       rec._search = norm([rec.complex_name, rec.building_name].filter(Boolean).join(' '));
+      rec._py = pyeongOf(rec);
+      rec._pyb = pyeongBucket(rec);
       return rec;
     });
     const summary = data.summary || {};
@@ -190,6 +214,7 @@
         dong: params.get('dong') || '',
         trade: params.get('trade') || '',
         source: params.get('source') || '',
+        pyeong: params.get('pyeong') || '',
         q: params.get('q') || '',
         sort: params.get('sort') || 'confirm',
       };
@@ -206,6 +231,7 @@
       if (typeof saved.dong === 'string') state.dong = saved.dong;
       if (typeof saved.trade === 'string') state.trade = saved.trade;
       if (typeof saved.source === 'string') state.source = saved.source;
+      if (typeof saved.pyeong === 'string') state.pyeong = saved.pyeong;
       if (typeof saved.q === 'string') state.q = saved.q.slice(0, 60);
       if (typeof saved.sort === 'string') state.sort = saved.sort;
     }
@@ -218,6 +244,7 @@
     if (!DONG_LIST.includes(state.dong)) state.dong = '';
     if (!TRADE_TABS.some(([value]) => value === state.trade)) state.trade = '';
     if (!SOURCE_LIST.includes(state.source)) state.source = '';
+    if (!PYEONG_TABS.some(([value]) => value === state.pyeong)) state.pyeong = '';
     if (!SORT_VALUES.includes(state.sort)) state.sort = 'confirm';
     state.q = String(state.q || '').trim().slice(0, 60);
     state.qNorm = norm(state.q);
@@ -225,7 +252,7 @@
 
   function isFiltered() {
     const guChanged = GU_LIST.length > 1 && state.gu !== (GU_LIST[0] || '');
-    return Boolean(state.dong || state.trade || state.source || state.q
+    return Boolean(state.dong || state.trade || state.source || state.pyeong || state.q
       || state.sort !== 'confirm' || guChanged);
   }
 
@@ -235,6 +262,7 @@
     if (state.dong) params.set('dong', state.dong);
     if (state.trade) params.set('trade', state.trade);
     if (state.source) params.set('source', state.source);
+    if (state.pyeong) params.set('pyeong', state.pyeong);
     if (state.q) params.set('q', state.q);
     if (state.sort !== 'confirm') params.set('sort', state.sort);
     const qs = params.toString();
@@ -243,7 +271,7 @@
     } catch { /* file:// 등 */ }
     safeStoreSet(STORE_KEY, JSON.stringify({
       gu: state.gu, dong: state.dong, trade: state.trade,
-      source: state.source, q: state.q, sort: state.sort,
+      source: state.source, pyeong: state.pyeong, q: state.q, sort: state.sort,
     }));
   }
 
@@ -254,6 +282,7 @@
     if (skip !== 'dong' && state.dong && rec.dong !== state.dong) return false;
     if (skip !== 'trade' && state.trade && rec.trade_type !== state.trade) return false;
     if (skip !== 'source' && state.source && rec.source_key !== state.source) return false;
+    if (skip !== 'pyeong' && state.pyeong && rec._pyb !== state.pyeong) return false;
     if (skip !== 'q' && state.qNorm && !rec._search.includes(state.qNorm)) return false;
     return true;
   }
@@ -317,7 +346,7 @@
   /* ---------------- 칩 UI ---------------- */
 
   function chipHTML(kind, value, label, count) {
-    return `<button type="button" class="chip${kind === 'source' || kind === 'gu' ? ' sm' : ''}"`
+    return `<button type="button" class="chip${kind === 'source' || kind === 'gu' || kind === 'pyeong' ? ' sm' : ''}"`
       + ` data-kind="${kind}" data-value="${esc(value)}" aria-pressed="false">`
       + `<span>${esc(label)}</span><span class="n">${count}</span></button>`;
   }
@@ -335,6 +364,9 @@
     els.sourceBar.innerHTML = chipHTML('source', '', '전체', 0)
       + SOURCE_LIST.map((key) => chipHTML('source', key, SOURCE_LABELS[key], 0)).join('');
 
+    els.pyeongBar.innerHTML = PYEONG_TABS
+      .map(([value, label]) => chipHTML('pyeong', value, label, 0)).join('');
+
     if (GU_LIST.length > 1) {
       els.guRow.hidden = false;
       els.guBar.innerHTML = GU_LIST.map((gu) => chipHTML('gu', gu, gu, 0)).join('');
@@ -348,7 +380,7 @@
     if (!btn) return;
     btn.dataset.count = String(count);
     const n = btn.querySelector('.n');
-    if (n) n.textContent = String(count);
+    if (n) n.textContent = count.toLocaleString('ko-KR');
   }
 
   function renderChips() {
@@ -370,6 +402,12 @@
       assignCount(btn, countWhere('source', value ? (r) => r.source_key === value : null));
     });
 
+    els.pyeongBar.querySelectorAll('button[data-kind="pyeong"]').forEach((btn) => {
+      const value = btn.dataset.value;
+      btn.setAttribute('aria-pressed', value === state.pyeong ? 'true' : 'false');
+      assignCount(btn, countWhere('pyeong', value ? (r) => r._pyb === value : null));
+    });
+
     els.guBar.querySelectorAll('button[data-kind="gu"]').forEach((btn) => {
       const value = btn.dataset.value;
       btn.setAttribute('aria-pressed', value === state.gu ? 'true' : 'false');
@@ -384,15 +422,17 @@
   function areaHTML(rec) {
     const supply = num(rec.area_supply);
     const exclusive = num(rec.area_exclusive);
-    const pyeong = supply ? Math.round(supply / 3.305785) : 0;
-    const pyTag = pyeong
-      ? ` <span class="py" title="평형은 공급면적 기준">${pyeong}평형</span>` : '';
-    if (exclusive && supply) {
-      return `<p class="arealine">전용 ${fmtArea(exclusive)}㎡${pyTag}`
-        + `<span class="sep">·</span>공급 ${fmtArea(supply)}㎡</p>`;
+    const pyeong = num(rec._py);
+    const parts = [];
+    if (supply) parts.push(`공급 ${fmtArea(supply)}`);
+    if (exclusive) parts.push(`전용 ${fmtArea(exclusive)}㎡`);
+    const detail = parts.length
+      ? `<span class="areadetail">(${parts.join(' / ')})</span>` : '';
+    const basis = supply ? '공급면적 기준' : '전용면적 기준';
+    if (pyeong) {
+      return `<p class="arealine"><span class="pybig" title="평형은 ${basis}">${pyeong}평</span>${detail}</p>`;
     }
-    if (exclusive) return `<p class="arealine">전용 ${fmtArea(exclusive)}㎡</p>`;
-    if (supply) return `<p class="arealine">공급 ${fmtArea(supply)}㎡${pyTag}</p>`;
+    if (parts.length) return `<p class="arealine">${detail}</p>`;
     return '';
   }
 
@@ -450,7 +490,8 @@
     return `<article class="card ${cls}" data-id="${esc(rec.id)}" data-trade="${esc(trade)}"`
       + ` data-dong="${esc(rec.dong)}" data-source="${esc(rec.source_key)}"`
       + ` data-price="${num(rec.deposit_manwon) ?? ''}" data-monthly="${num(rec.monthly_manwon) ?? ''}"`
-      + ` data-area="${num(rec.area_exclusive) ?? ''}" data-confirm="${esc(rec.confirm_date || '')}">`
+      + ` data-area="${num(rec.area_exclusive) ?? ''}" data-pyeong="${rec._py ?? ''}"`
+      + ` data-pyeong-bucket="${esc(rec._pyb)}" data-confirm="${esc(rec.confirm_date || '')}">`
       + '<div class="cardtop">'
       + `<span class="badge trade ${cls}">${esc(trade)}</span>`
       + `<span class="badge src ${esc(rec.source_key)}">${esc(rec.source_label)}</span>`
@@ -572,6 +613,7 @@
     state.dong = '';
     state.trade = '';
     state.source = '';
+    state.pyeong = '';
     state.q = '';
     state.sort = 'confirm';
     els.q.value = '';
@@ -592,6 +634,13 @@
       const btn = event.target.closest('button[data-kind="dong"]');
       if (!btn) return;
       state.dong = btn.dataset.value;
+      applyFilters({ reset: true, scroll: true });
+    });
+
+    els.pyeongBar.addEventListener('click', (event) => {
+      const btn = event.target.closest('button[data-kind="pyeong"]');
+      if (!btn) return;
+      state.pyeong = btn.dataset.value;
       applyFilters({ reset: true, scroll: true });
     });
 

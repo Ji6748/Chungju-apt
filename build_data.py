@@ -40,6 +40,8 @@ SOURCE_KEYS = {
 }
 SOURCE_LABELS = {"naver": "네이버", "hogangnono": "호갱노노"}
 TRADES = ("매매", "전세", "월세")
+PYEONG_BUCKETS = ("20미만", "20대", "30대", "40이상", "미상")
+PYEONG_PER_M2 = 3.305785
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 URL_RE = re.compile(r"^https?://")
 
@@ -63,6 +65,26 @@ def collection_time(updates_path: str, src_path: str) -> dt.datetime:
     return dt.datetime.fromtimestamp(os.path.getmtime(src_path)).astimezone(
         dt.timezone(dt.timedelta(hours=9))
     )
+
+
+def pyeong_of(supply, exclusive):
+    """공급면적(없으면 전용면적)을 평으로 환산해 반올림한다. 둘 다 없으면 None."""
+    area = supply if isinstance(supply, (int, float)) and supply > 0 else exclusive
+    if not isinstance(area, (int, float)) or area <= 0:
+        return None
+    return int(round(area / PYEONG_PER_M2))
+
+
+def pyeong_bucket(pyeong):
+    if pyeong is None:
+        return "미상"
+    if pyeong < 20:
+        return "20미만"
+    if pyeong < 30:
+        return "20대"
+    if pyeong < 40:
+        return "30대"
+    return "40이상"
 
 
 def clean_record(raw: dict, index: int) -> dict:
@@ -110,6 +132,7 @@ def clean_record(raw: dict, index: int) -> dict:
         "area_supply": raw.get("area_supply"),
         "area_label": raw.get("area_label") or None,
         "area_exclusive": raw.get("area_exclusive"),
+        "pyeong": pyeong_of(raw.get("area_supply"), raw.get("area_exclusive")),
         "floor_text": raw.get("floor_text") or None,
         "direction": raw.get("direction") or None,
         "confirm_date": confirm,
@@ -139,6 +162,10 @@ def validate(records: list[dict], summary: dict) -> list[str]:
         for key in ("area_supply", "area_exclusive"):
             if r[key] is not None and not isinstance(r[key], (int, float)):
                 errors.append(f"{tag}: {key} not number")
+        if r["pyeong"] != pyeong_of(r["area_supply"], r["area_exclusive"]):
+            errors.append(f"{tag}: pyeong mismatch")
+        if (r["area_supply"] is None and r["area_exclusive"] is None) != (r["pyeong"] is None):
+            errors.append(f"{tag}: pyeong without area")
         if r["confirm_date"] and not DATE_RE.match(r["confirm_date"]):
             errors.append(f"{tag}: bad confirm_date {r['confirm_date']!r}")
         if r["url"] and not URL_RE.match(r["url"]):
@@ -158,6 +185,7 @@ def build(src: str, out: str, updates: str) -> dict:
     by_source = Counter(r["source_label"] for r in records)
     by_dong = Counter(r["dong"] for r in records)
     by_gu = Counter(r["gu"] for r in records)
+    by_pyeong = Counter(pyeong_bucket(r["pyeong"]) for r in records)
     stamp = collection_time(updates, src)
 
     summary = {
@@ -166,6 +194,7 @@ def build(src: str, out: str, updates: str) -> dict:
         "by_source": {k: by_source.get(v, 0) for k, v in SOURCE_LABELS.items()},
         "by_dong": dict(by_dong.most_common()),
         "by_gu": dict(by_gu.most_common()),
+        "by_pyeong": {k: by_pyeong.get(k, 0) for k in PYEONG_BUCKETS},
         "complex_count": len({r["complex_name"] for r in records}),
         "with_url": sum(1 for r in records if r["url"]),
         "with_realtor": sum(1 for r in records if r["realtor"]),
@@ -211,6 +240,7 @@ def main() -> None:
         "by_trade": s["by_trade"],
         "by_source": s["by_source"],
         "by_dong": s["by_dong"],
+        "by_pyeong": s["by_pyeong"],
         "complex_count": s["complex_count"],
         "with_url": s["with_url"],
         "with_realtor": s["with_realtor"],

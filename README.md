@@ -12,16 +12,19 @@
 | 요소 | 설명 |
 |---|---|
 | 상단 거래유형 탭 | 전체 / 월세 / 전세 / 매매 — 지금 조건에서의 건수를 함께 표시 |
-| 동네 칩 | 전체 + 데이터에 있는 동(용암동·금천동·방서동·영운동·탑동·문화동·용정동)과 건수 |
+| 동네 칩 | 전체 + 데이터에 있는 동(용암동·방서동·금천동·탑동·용담동·용정동·영운동·북문로3가·문화동 등)과 건수 |
+| 평형 칩 | 전체 / 20평 미만 / 20평대 / 30평대 / 40평대 이상 — 공급면적(없으면 전용면적) 기준 |
 | 구 | 지금은 상당구 하나라 부제에 표시됩니다. 서원·흥덕·청원 데이터가 추가되면 구 선택 칩 줄이 자동으로 나타납니다. |
 | 출처 | 전체 / 네이버 / 호갱노노 |
 | 검색 | 단지명(동/호 포함) 검색 |
 | 정렬 | 최신 확인순 / 낮은 가격순 / 높은 가격순 / 넓은 면적순 |
-| 카드 | 거래유형·가격·출처·단지명·동·층/향·전용/공급면적·평형·확인일·중개사·원문 링크 |
+| 카드 | 거래유형·가격·출처·단지명·동·층/향·**평수(예: 33평)**·공급/전용면적·확인일·중개사·원문 링크 |
 | 더 보기 | 24건씩 이어서 불러옵니다 (스크롤하면 자동으로 이어짐) |
 
-**평형 표기**: `전용 84.7㎡ (34평형) · 공급 114㎡`처럼 평형은 **공급면적 기준**으로 환산했습니다.
+**평형 표기**: 카드에는 `33평 (공급 108 / 전용 85㎡)`처럼 **평수를 앞에 크게** 보여 줍니다.
+평형은 **공급면적 ÷ 3.3058**을 반올림한 값이고, 공급면적이 없는 매물만 전용면적으로 환산합니다.
 흔히 말하는 "34평형"이 공급면적 112㎡ 전후를 뜻하기 때문입니다.
+필터의 평형 구간도 같은 값으로 나눕니다(20평 미만 / 20평대 / 30평대 / 40평대 이상).
 
 ## 홈 화면에 추가
 
@@ -38,7 +41,7 @@
 ├─ index.html          화면 뼈대
 ├─ styles.css          모바일 우선 스타일 (다크 모드 포함)
 ├─ app.js              필터·정렬·렌더링 (외부 라이브러리 없음)
-├─ data.json           매물 데이터 + 요약 통계 (build_data.py로 생성)
+├─ data.json           매물 데이터 + 요약 통계(평형 포함) (build_data.py로 생성)
 ├─ build_data.py       수집 결과 records.json → data.json 변환기
 ├─ manifest.json       PWA 매니페스트
 ├─ sw.js               서비스 워커 (앱 셸 캐시 + data.json 네트워크 우선)
@@ -49,19 +52,41 @@
 
 ## 데이터 갱신 방법
 
-1. PC에서 `cheongju_apt_dashboard` 수집기를 돌려 `out/records.json`을 만듭니다.
-2. 이 폴더에서 변환기를 실행합니다.
+1. `cheongju_apt_dashboard`에서 상당구 동별 매물을 끝까지 스크롤해 모읍니다
+   (네이버페이 부동산 `out/full/naver_<법정동코드>.tsv`, 호갱노노 `out/raw/hogang_*.tsv`).
+2. 표준 레코드로 합칩니다(중복 제거 포함).
+
+   ```bash
+   python3 ../cheongju_apt_dashboard/out/normalize_full.py   # → out/records.json
+   ```
+
+3. 구글 시트용 payload를 만들고 시트에 올립니다(요약·전체매물·월세·전세·매매).
+
+   ```bash
+   python3 ../cheongju_apt_dashboard/out/build_sheet.py      # → out/updates.json
+   gog sheets batch-update --data-json @../cheongju_apt_dashboard/out/updates.json 1pkGxqIprvri1CPCUho3lSkvtDCJaspzuvKEj60YUHOk
+   ```
+
+4. 이 폴더에서 변환기를 실행해 `data.json`을 만듭니다.
 
    ```bash
    python3 build_data.py --src ../cheongju_apt_dashboard/out/records.json
    ```
 
-   `data.json`에 `generated_at`, `summary`(거래유형·출처·동별 건수)가 함께 들어갑니다.
+   `data.json`에 `generated_at`, `summary`(거래유형·출처·동별·평형별 건수), 레코드별 `pyeong`이 들어갑니다.
    수집기에서 확인일자 자리에 원문 URL이 밀려 들어간 호갱노노 레코드는 이 단계에서 자동 보정됩니다.
-3. `data.json`을 커밋·푸시하면 GitHub Pages에 반영됩니다.
+5. `data.json`을 커밋·푸시하면 GitHub Pages에 반영됩니다.
+
+### 검증
+
+```bash
+python3 tests/validate_static.py   # 데이터/스키마/평형 계산/HTML·CSS·JS 정적 검사
+python3 tests/ui_check.py          # 실제 브라우저 필터 동작(평형 포함) + 스크린샷
+python3 tests/live_check.py        # 배포된 GitHub Pages 실사용 검사
+```
 
 `data.json`만 바꾸면 서비스 워커가 네트워크 우선으로 새 데이터를 받아옵니다.
-`index.html`·`styles.css`·`app.js`를 고쳤다면 `sw.js`의 `CACHE` 이름(현재 `cj-apt-v1.0.1`) 버전을 올려 주세요.
+`index.html`·`styles.css`·`app.js`를 고쳤다면 `sw.js`의 `CACHE` 이름(현재 `cj-apt-v1.1.0`) 버전을 올려 주세요.
 
 ## 로컬 미리보기
 
