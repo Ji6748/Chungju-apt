@@ -74,7 +74,17 @@ python3 -m http.server 8000
 
 ## 배포
 
-- GitHub Pages: `main` 브랜치 루트(`/`)에서 배포
+- GitHub Pages 주소: <https://ji6748.github.io/Chungju-apt/>
+- 현재 Pages는 `gh-pages` 브랜치 루트(`/`)를 바라봅니다. `main`과 내용은 같습니다.
+  GitHub 연결 앱에 Pages 관리 권한이 없어 API로 소스를 `main`으로 바꾸지 못해, `gh-pages` 브랜치를 올려 Pages를 활성화했습니다.
+- `main`을 고친 뒤 배포하려면:
+
+  ```bash
+  git push origin main
+  git push origin main:gh-pages
+  ```
+
+  저장소 **Settings → Pages → Build and deployment → Source**를 `Deploy from a branch` → `main` / `(root)`로 바꾸면 `main` 푸시만으로 배포됩니다.
 - 모든 경로는 상대 경로(`./data.json`, `./sw.js`)라서 `https://ji6748.github.io/Chungju-apt/` 같은 하위 경로에서도 그대로 동작합니다.
 - `sw.js`의 캐시 범위도 `./` 기준이라 저장소 이름이 바뀌어도 따라갑니다.
 
