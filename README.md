@@ -61,7 +61,7 @@
 3. `data.json`을 커밋·푸시하면 GitHub Pages에 반영됩니다.
 
 `data.json`만 바꾸면 서비스 워커가 네트워크 우선으로 새 데이터를 받아옵니다.
-`index.html`·`styles.css`·`app.js`를 고쳤다면 `sw.js`의 `CACHE = 'cj-apt-v1.0.0'` 버전을 올려 주세요.
+`index.html`·`styles.css`·`app.js`를 고쳤다면 `sw.js`의 `CACHE` 이름(현재 `cj-apt-v1.0.1`) 버전을 올려 주세요.
 
 ## 로컬 미리보기
 

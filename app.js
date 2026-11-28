@@ -438,8 +438,9 @@
     const realtor = rec.realtor
       ? `<span class="realtor" title="${esc(rec.realtor)}">${esc(rec.realtor)}</span>`
       : '<span class="realtor"></span>';
+    const viewLabel = `${rec.complex_name}${rec.building_name ? ' ' + rec.building_name : ''} 매물 보기`;
     const view = rec.url
-      ? `<a class="view" href="${esc(rec.url)}" target="_blank" rel="noopener noreferrer">매물 보기`
+      ? `<a class="view" href="${esc(rec.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(viewLabel)}">매물 보기`
         + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
         + '<path d="M5 12h13"></path><path d="m13 6 6 6-6 6"></path></svg></a>'
       : '';
