@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="청주 아파트 매물">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0e7490"/>
+      <stop offset="1" stop-color="#0a4a5e"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#g)"/>
+  <path d="M76 258 256 102l180 156-32 40-148-126-148 126z" fill="#fff"/>
+  <rect x="132" y="246" width="248" height="170" rx="18" fill="#fff"/>
+  <rect x="160" y="278" width="44" height="44" rx="7" fill="#0c647c"/>
+  <rect x="308" y="278" width="44" height="44" rx="7" fill="#0c647c"/>
+  <path d="M228 326h56v90h-56z" fill="#0c647c"/>
+</svg>

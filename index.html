@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>청주 아파트 매물</title>
+<meta name="description" content="청주 아파트 매매·전세·월세 매물을 동네·거래유형·출처별로 빠르게 골라 보는 모바일 웹앱">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#0e7490" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex, nofollow">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="청주매물">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="shell">
+
+  <div class="stickybar" id="stickybar">
+    <div class="inner">
+      <header class="appbar">
+        <span class="brandmark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.4 12 3l9 7.4"></path>
+            <path d="M5.2 9.2V21h13.6V9.2"></path>
+            <path d="M9.4 21v-6.2h5.2V21"></path>
+          </svg>
+        </span>
+        <div class="brandtext">
+          <h1>청주 아파트 매물</h1>
+          <p class="subtitle" id="subtitle">매물을 불러오는 중…</p>
+        </div>
+        <button type="button" class="iconbtn" id="refreshBtn" aria-label="데이터 새로고침" title="새로고침">
+          <svg class="ic-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"></path>
+            <path d="M20.8 4.6v4.8h-4.8"></path>
+          </svg>
+        </button>
+      </header>
+
+      <nav class="tradetabs" id="tradeTabs" aria-label="거래유형"></nav>
+      <div class="chiprow" id="dongBar" aria-label="동 선택"></div>
+    </div>
+  </div>
+
+  <main class="inner" id="main">
+    <div class="toolrow">
+      <div class="searchbox">
+        <svg class="ic-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m20 20-3.6-3.6"></path>
+        </svg>
+        <input id="q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off"
+               placeholder="단지명 검색" aria-label="단지명 검색">
+        <button type="button" class="clearq" id="qClear" aria-label="검색어 지우기" hidden>×</button>
+      </div>
+      <div class="sortbox">
+        <select id="sort" aria-label="정렬 방식">
+          <option value="confirm">최신 확인순</option>
+          <option value="price_asc">낮은 가격순</option>
+          <option value="price_desc">높은 가격순</option>
+          <option value="area_desc">넓은 면적순</option>
+        </select>
+        <svg class="ic-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m6 9 6 6 6-6"></path>
+        </svg>
+      </div>
+    </div>
+
+    <div class="gurow" id="guRow" hidden>
+      <span class="rowlabel">구</span>
+      <div class="chips" id="guBar" aria-label="구 선택"></div>
+    </div>
+
+    <div class="sourcebar">
+      <span class="rowlabel">출처</span>
+      <div class="chips" id="sourceBar" aria-label="출처 선택"></div>
+      <button type="button" class="resetbtn" id="resetBtn" hidden>초기화</button>
+      <span class="result" id="resultCount" aria-live="polite">–</span>
+    </div>
+
+    <div class="statebox" id="loadingBox">
+      <div class="spinner" aria-hidden="true"></div>
+      <p>매물을 불러오는 중…</p>
+    </div>
+
+    <div class="statebox errorbox" id="errorBox" hidden>
+      <div class="stateicon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 8.4v4.2"></path><path d="M12 16.4h.01"></path>
+          <path d="M10.3 3.9 2.6 17.2A2 2 0 0 0 4.3 20h15.4a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0Z"></path>
+        </svg>
+      </div>
+      <h2>매물 데이터를 불러오지 못했어요</h2>
+      <p id="errorMsg">잠시 뒤 다시 시도해 주세요.</p>
+      <button type="button" class="primarybtn" id="retryBtn">다시 시도</button>
+      <p class="hint" id="errorHint"></p>
+    </div>
+
+    <div class="statebox emptybox" id="emptyBox" hidden>
+      <div class="stateicon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path>
+        </svg>
+      </div>
+      <h2>조건에 맞는 매물이 없어요</h2>
+      <p>동네나 거래유형을 바꾸거나 검색어를 지워 보세요.</p>
+      <button type="button" class="primarybtn" id="emptyResetBtn">필터 초기화</button>
+    </div>
+
+    <ul class="list" id="list" aria-label="매물 목록"></ul>
+
+    <div class="listfoot" id="listFoot" hidden>
+      <button type="button" class="morebtn" id="moreBtn">더 보기</button>
+    </div>
+    <div id="sentinel" class="sentinel" aria-hidden="true"></div>
+    <p class="endnote" id="endNow" hidden>마지막 매물이에요</p>
+
+    <footer>
+      <p><b>출처</b> 네이버페이 부동산 · 호갱노노의 공개 매물 목록을 모은 개인 열람용 화면입니다.</p>
+      <p>수집 시점의 스냅샷이라 이미 팔렸거나 조건이 바뀐 매물이 있을 수 있어요. 계약 전 중개사 확인은 필수!</p>
+      <p class="footmeta" id="footMeta"></p>
+    </footer>
+  </main>
+
+  <div class="install" id="installBar" hidden>
+    <div class="installtext">
+      <b>홈 화면에 추가</b>
+      <span id="installHint">앱처럼 전체 화면으로 열 수 있어요</span>
+    </div>
+    <button type="button" class="installbtn" id="installBtn">추가</button>
+    <button type="button" class="installclose" id="installClose" aria-label="설치 안내 닫기">×</button>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<noscript>
+  <div class="noscript">이 화면을 보려면 브라우저의 JavaScript를 켜 주세요.</div>
+</noscript>
+<script src="./app.js" defer></script>
+</body>
+</html>

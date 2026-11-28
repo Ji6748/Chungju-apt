@@ -1,0 +1,7 @@
+# 개발/검증용 파일은 저장소에 올리지 않습니다 (사이트 배포에는 불필요)
+tests/
+preview/
+__pycache__/
+*.pyc
+make_icons.py
+.DS_Store
