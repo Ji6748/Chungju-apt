@@ -1,7 +1,10 @@
 /* 청주 아파트 매물 - 모바일 웹앱 스타일
-   모바일 360~430px 우선, PC에서는 760px 중앙 정렬 */
+   모바일 360~430px 우선, PC에서는 760px 중앙 정렬
+   테마: 라이트가 기본이고, 헤더의 ☀️/🌙 버튼으로 html[data-theme="dark"]를 붙여 전환합니다.
+   (폰의 시스템 다크 설정(prefers-color-scheme)은 따라가지 않습니다 — 사용자가 직접 고른 테마만 적용) */
 
 :root {
+  color-scheme: light;
   --bg: #f2f4f7;
   --surface: #ffffff;
   --surface-2: #f7f9fb;
@@ -33,35 +36,34 @@
   --pad: 14px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0b1220;
-    --surface: #121b2b;
-    --surface-2: #0f1726;
-    --line: #223049;
-    --line-strong: #33445f;
-    --text: #e9eef6;
-    --text-2: #c7d2e1;
-    --muted: #93a2b7;
-    --muted-2: #6d7f96;
-    --brand: #4cc9e8;
-    --brand-strong: #9ee6f6;
-    --brand-soft: #0b3346;
-    --on-brand: #04222d;
-    --sale: #ff8a80;
-    --sale-soft: #3a1c1c;
-    --jeonse: #8ab4ff;
-    --jeonse-soft: #172a52;
-    --wolse: #4ade9b;
-    --wolse-soft: #0c3a2c;
-    --naver: #8ab4ff;
-    --naver-soft: #172a52;
-    --hogang: #f5b57a;
-    --hogang-soft: #3b2614;
-    --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 6px 18px rgba(0, 0, 0, .25);
-    --toast-bg: #e9eef6;
-    --toast-text: #101828;
-  }
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b1220;
+  --surface: #121b2b;
+  --surface-2: #0f1726;
+  --line: #223049;
+  --line-strong: #33445f;
+  --text: #e9eef6;
+  --text-2: #c7d2e1;
+  --muted: #93a2b7;
+  --muted-2: #6d7f96;
+  --brand: #4cc9e8;
+  --brand-strong: #9ee6f6;
+  --brand-soft: #0b3346;
+  --on-brand: #04222d;
+  --sale: #ff8a80;
+  --sale-soft: #3a1c1c;
+  --jeonse: #8ab4ff;
+  --jeonse-soft: #172a52;
+  --wolse: #4ade9b;
+  --wolse-soft: #0c3a2c;
+  --naver: #8ab4ff;
+  --naver-soft: #172a52;
+  --hogang: #f5b57a;
+  --hogang-soft: #3b2614;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 6px 18px rgba(0, 0, 0, .25);
+  --toast-bg: #e9eef6;
+  --toast-text: #101828;
 }
 
 * { box-sizing: border-box; }
@@ -109,8 +111,8 @@ svg { display: block; }
 body.is-scrolled .stickybar {
   box-shadow: 0 6px 18px rgba(16, 24, 40, .07);
 }
-@media (prefers-color-scheme: dark) {
-  body.is-scrolled .stickybar { box-shadow: 0 6px 18px rgba(0, 0, 0, .4); }
+html[data-theme="dark"] body.is-scrolled .stickybar {
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .4);
 }
 
 .appbar {
@@ -169,6 +171,11 @@ body.is-scrolled .stickybar {
 .iconbtn svg { width: 19px; height: 19px; }
 .iconbtn.spinning svg { animation: spin .7s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* 라이트 ↔ 다크 전환 버튼 (라이트일 땐 🌙, 다크일 땐 ☀️ 아이콘) */
+.themebtn .ic-sun { display: none; }
+html[data-theme="dark"] .themebtn .ic-sun { display: block; }
+html[data-theme="dark"] .themebtn .ic-moon { display: none; }
 
 /* 거래유형 탭 */
 .tradetabs {

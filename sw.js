@@ -2,7 +2,7 @@
    앱 껍데기는 캐시해서 오프라인에서도 열리고,
    data.json은 항상 네트워크를 먼저 확인해 최신 매물을 보여줍니다.
    index.html/styles.css/app.js를 고치면 CACHE 이름의 버전을 올려 주세요. */
-const CACHE = 'cj-apt-v1.1.0';
+const CACHE = 'cj-apt-v1.1.1';
 const SHELL = [
   './',
   './index.html',

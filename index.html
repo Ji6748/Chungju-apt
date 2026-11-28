@@ -6,9 +6,19 @@
 <title>청주 아파트 매물</title>
 <meta name="description" content="청주 아파트 매매·전세·월세 매물을 동네·거래유형·출처별로 빠르게 골라 보는 모바일 웹앱">
 <meta name="format-detection" content="telephone=no">
-<meta name="theme-color" content="#0e7490" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">
-<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0e7490">
+<meta name="color-scheme" content="light">
+<script>
+  /* 저장된 테마를 첫 페인트 전에 적용 (라이트가 기본, 다크만 저장값을 따름) */
+  (function () {
+    try {
+      var saved = localStorage.getItem('cj-apt-theme-v1');
+      document.documentElement.setAttribute('data-theme', saved === 'dark' ? 'dark' : 'light');
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'light');
+    }
+  })();
+</script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -36,6 +46,19 @@
           <h1>청주 아파트 매물</h1>
           <p class="subtitle" id="subtitle">매물을 불러오는 중…</p>
         </div>
+        <button type="button" class="iconbtn themebtn" id="themeBtn" aria-label="다크 모드로 전환"
+                title="다크 모드" aria-pressed="false">
+          <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20.6 13.3A8.6 8.6 0 1 1 10.7 3.4a6.9 6.9 0 0 0 9.9 9.9Z"></path>
+          </svg>
+          <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.2"></circle>
+            <path d="M12 2.4v2.2"></path><path d="M12 19.4v2.2"></path>
+            <path d="M2.4 12h2.2"></path><path d="M19.4 12h2.2"></path>
+            <path d="M5.2 5.2 6.8 6.8"></path><path d="M17.2 17.2l1.6 1.6"></path>
+            <path d="M18.8 5.2 17.2 6.8"></path><path d="M6.8 17.2l-1.6 1.6"></path>
+          </svg>
+        </button>
         <button type="button" class="iconbtn" id="refreshBtn" aria-label="데이터 새로고침" title="새로고침">
           <svg class="ic-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"></path>

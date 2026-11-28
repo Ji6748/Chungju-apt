@@ -7,6 +7,7 @@
   const PAGE = 24;
   const STORE_KEY = 'cj-apt-filters-v1';
   const DISMISS_KEY = 'cj-apt-install-dismissed-v1';
+  const THEME_KEY = 'cj-apt-theme-v1';
   const TRADE_TABS = [['', '전체'], ['월세', '월세'], ['전세', '전세'], ['매매', '매매']];
   const SOURCE_LABELS = { naver: '네이버', hogangnono: '호갱노노' };
   const SORT_VALUES = ['confirm', 'price_asc', 'price_desc', 'area_desc'];
@@ -18,6 +19,7 @@
 
   const els = {
     subtitle: $('#subtitle'),
+    themeBtn: $('#themeBtn'),
     refreshBtn: $('#refreshBtn'),
     tradeTabs: $('#tradeTabs'),
     dongBar: $('#dongBar'),
@@ -157,6 +159,32 @@
   }
   function safeStoreSet(key, value) {
     try { localStorage.setItem(key, value); } catch { /* private mode */ }
+  }
+
+  /* ---------------- 테마 (라이트 기본 / 헤더 버튼으로 전환) ---------------- */
+
+  function currentTheme() {
+    return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  }
+
+  function applyTheme(theme, persist) {
+    const next = theme === 'dark' ? 'dark' : 'light';
+    const dark = next === 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    if (els.themeBtn) {
+      els.themeBtn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+      els.themeBtn.setAttribute('aria-label', dark ? '라이트 모드로 전환' : '다크 모드로 전환');
+      els.themeBtn.title = dark ? '라이트 모드' : '다크 모드';
+    }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', dark ? '#0b1220' : '#0e7490');
+    if (persist) safeStoreSet(THEME_KEY, next);
+  }
+
+  function toggleTheme() {
+    const next = currentTheme() === 'dark' ? 'light' : 'dark';
+    applyTheme(next, true);
+    toast(next === 'dark' ? '다크 모드로 바꿨어요' : '라이트 모드로 바꿨어요');
   }
 
   /* ---------------- 데이터 ---------------- */
@@ -698,6 +726,7 @@
     els.retryBtn.addEventListener('click', () => boot());
     els.moreBtn.addEventListener('click', showMore);
     els.refreshBtn.addEventListener('click', refresh);
+    els.themeBtn.addEventListener('click', toggleTheme);
 
     let ticking = false;
     window.addEventListener('scroll', () => {
@@ -845,5 +874,6 @@
   bindEvents();
   setupObserver();
   registerSW();
+  applyTheme(currentTheme(), false);
   boot();
 })();
